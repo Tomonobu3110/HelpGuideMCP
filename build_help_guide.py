@@ -19,7 +19,6 @@ USER_AGENT = (
 
 COMMIT_INTERVAL = 100
 
-
 def normalize_url(url: str) -> str:
     p = urlparse(url)
 
@@ -28,12 +27,10 @@ def normalize_url(url: str) -> str:
         fragment=""
     ).geturl()
 
-
 def is_helpguide_page(url: str) -> bool:
     return url.startswith(
         "https://helpguide.sony.net/ilc/2380/v1/ja/"
     )
-
 
 def create_db():
 
@@ -70,7 +67,6 @@ def create_db():
     conn.commit()
 
     return conn
-
 
 def fetch_html(session, url):
 
@@ -122,7 +118,6 @@ def extract_content(html):
 
     return title, text
 
-
 def extract_links(base_url, html):
 
     soup = BeautifulSoup(
@@ -136,16 +131,12 @@ def extract_links(base_url, html):
         "a",
         href=True
     ):
-
         try:
-
             url = urljoin(
                 base_url,
                 a["href"]
             )
-
             url = normalize_url(url)
-
             links.add(url)
 
         except Exception:
@@ -153,16 +144,13 @@ def extract_links(base_url, html):
 
     return list(links)
 
-
 def insert_page(
     conn,
     url,
     title,
     content
 ):
-
     cur = conn.cursor()
-
     cur.execute(
         """
         INSERT OR IGNORE INTO pages(
@@ -183,15 +171,12 @@ def insert_page(
         )
     )
 
-
 def insert_link(
     conn,
     src_id,
     dst_id
 ):
-
     cur = conn.cursor()
-
     cur.execute(
         """
         INSERT INTO links(
@@ -208,11 +193,8 @@ def insert_link(
         )
     )
 
-
 def build_fts(conn):
-
     cur = conn.cursor()
-
     cur.execute(
         "DELETE FROM pages_fts"
     )
@@ -236,9 +218,7 @@ def build_fts(conn):
 
 
 def get_page_count(conn):
-
     cur = conn.cursor()
-
     cur.execute(
         "SELECT COUNT(*) FROM pages"
     )
@@ -247,9 +227,7 @@ def get_page_count(conn):
 
 
 def crawl():
-
     conn = create_db()
-
     session = requests.Session()
 
     session.headers.update(
@@ -362,7 +340,6 @@ def crawl():
     )
 
     cur = conn.cursor()
-
     cur.execute(
         """
         SELECT
@@ -391,9 +368,7 @@ def crawl():
     )
 
     for url, src_id in pages.items():
-
         try:
-
             html = fetch_html(
                 session,
                 url
@@ -405,19 +380,15 @@ def crawl():
             )
 
             for link in links:
-
                 dst_id = pages.get(
                     link
                 )
-
                 if dst_id:
-
                     insert_link(
                         conn,
                         src_id,
                         dst_id
                     )
-
                     link_commit_counter += 1
 
                     if (
@@ -428,11 +399,9 @@ def crawl():
                         link_commit_counter = 0
 
         except Exception as e:
-
             tqdm.write(
                 f"LINK ERROR {url}"
             )
-
             tqdm.write(
                 str(e)
             )
@@ -460,7 +429,6 @@ def crawl():
     )
 
     conn.close()
-
 
 if __name__ == "__main__":
     crawl()
