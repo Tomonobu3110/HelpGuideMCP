@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "9m3-helpguide": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "C:\\Python\\MCP\\help_guide\\helpguide_mcp.py"
+      ]
+    }
+  }
+}
